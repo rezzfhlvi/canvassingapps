@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="description" content="Aplikasi Pencatatan Kunjungan dan Order Sales Canvassing" />
+  <title> CANVASSING APPS- Pencatatan Kunjungan Toko</title>
+
+  <!-- Memuat Tailwind CSS untuk desain responsif modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Memuat Font Inter agar tulisan jelas dan nyaman dibaca di layar HP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- ===================================================================== -->
+  <!-- 1. BAGIAN CSS (GAYA TAMPILAN & RESPONSIVITAS LAYAR HP ANDROID)          -->
+  <!-- ===================================================================== -->
+  <style>
+    /* Mengatur font utama dan warna latar belakang abu-abu lembut */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f4f6; /* Abu-abu terang */
+      color: #1f2937; /* Abu-abu gelap untuk teks */
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Warna Hijau Tua Utama Khas Aplikasi */
+    .bg-hijau-utama {
+      background-color: #14532d;
+    }
+    .bg-hijau-gradasi {
+      background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+    }
+    .text-hijau-utama {
+      color: #14532d;
+    }
+    .border-hijau-utama {
+      border-color: #14532d;
+    }
+
+    /* Animasi perpindahan halaman yang halus */
+    .halaman-aktif {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Penyesuaian tinggi area aman di HP Android modern */
+    .pb-nav-bawah {
+      padding-bottom: 5.75rem;
+    }
+
+    /* Menghilangkan scrollbar horizontal pada filter cepat */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center bg-gray-200">
+
+  <!-- Kontainer Utama: Lebar penuh di HP Android, terpusat rapi di layar lebar -->
+  <div class="w-full max-w-md min-h-screen bg-gray-100 shadow-xl flex flex-col relative pb-nav-bawah">
+
+    <!-- =================================================================== -->
+    <!-- 2. BAGIAN HTML: HEADER & IDENTITAS SALES                            -->
+    <!-- =================================================================== -->
+    <header class="bg-hijau-gradasi text-white px-4 pt-5 pb-6 rounded-b-3xl shadow-md sticky top-0 z-20">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <!-- Ikon Aplikasi -->
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center border border-white/20">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-extrabold tracking-wide leading-tight">CANVASSING APPS</h1>
+            <p class="text-[11px] text-emerald-200 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              Data Tersimpan Otomatis (Offline Siap)
+            </p>
+          </div>
+        </div>
+
+        <!-- Tombol Ekspor Laporan Cepat di Header -->
+        <button
+          type="button"
+          onclick="eksporLaporanExcel()"
+          title="Unduh Laporan Excel / CSV"
+          class="bg-white/15 hover:bg-white/25 active:scale-95 transition text-white text-xs font-semibold px-3 py-2 rounded-xl border border-white/25 flex items-center gap-1.5"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Excel</span>
+        </button>
+      </div>
+
+      <!-- Kartu Identitas Sales -->
+      <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-white text-hijau-utama font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0">
+            AR
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Nama Sales</p>
+            <h2 id="tampil-nama-sales" class="text-base font-bold text-white leading-snug">
+              HO 5 Achmad Rosidin
+            </h2>
+            <p id="tampil-wilayah-sales" class="text-xs text-emerald-100/90">Area Kunjungan</p>
+          </div>
+        </div>
+
+        <!-- Tombol Ubah Nama Sales (Opsional) -->
+        <button
+          type="button"
+          onclick="bukaModalUbahSales()"
+          aria-label="Ubah Nama Sales"
+          class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- KONTEN UTAMA (BERISI 3 MENU: DASHBOARD, TAMBAH DATA, RIWAYAT)       -->
+    <!-- =================================================================== -->
+    <main class="flex-1 px-4 pt-4">
+
+      <!-- ================================================================= -->
+      <!-- HALAMAN 1: DASHBOARD STATISTIK AKTIVITAS SALES                    -->
+      <!-- ================================================================= -->
+      <section id="halaman-dashboard" class="halaman-aktif space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider">Ringkasan Aktivitas</h3>
+          <span id="tanggal-hari-ini" class="text-xs font-medium text-gray-500 bg-white px-2.5 py-1 rounded-lg border border-gray-200"></span>
+        </div>
+
+        <!-- Kartu Utama: Total Nilai Penjualan (Value) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Nilai Penjualan (Value)</p>
+              <p id="stat-total-value" class="text-2xl font-extrabold text-hijau-utama mt-1">Rp0</p>
+              <p class="text-xs text-gray-500 mt-1">Akumulasi seluruh order toko</p>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-hijau-utama">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid Statistik 2x2 -->
+        <div class="grid grid-cols-2 gap-3">
+          <!-- Total Toko Dikunjungi -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <div class="w-9 h-9 rounded-xl bg-gray-100 text-gray-700 flex items-center justify-center mb-2.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <p class="text-xs font-medium text-gray-500">Total Kunjungan</p>
+            <p id="stat-total-kunjungan" class="text-2xl font-extrabold text-gray-800 mt-0.5">0</p>
+            <p class="text-[11px] text-gray-400 mt-0.5">Toko dikunjungi</p>
+          </div>
+
+          <!-- Total Toko Melakukan Order -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-hijau-utama flex items-center justify-center mb-2.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+            </div>
+            <p class="text-xs font-medium text-gray-500">Total Order</p>
+            <p id="stat-total-order" class="text-2xl font-extrabold text-hijau-utama mt-0.5">0</p>
+            <p class="text-[11px] text-gray-400 mt-0.5">Toko melakukan order</p>
+          </div>
+
+          <!-- Total Pemasangan Rak (Sudah Dipasang) -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center mb-2.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <p class="text-xs font-medium text-gray-500">Rak Terpasang</p>
+            <p id="stat-rak-terpasang" class="text-2xl font-extrabold text-emerald-800 mt-0.5">0</p>
+            <p class="text-[11px] text-gray-400 mt-0.5">Sudah dipasang</p>
+          </div>
+
+          <!-- Total Pemasangan Rak Tertunda -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-2.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <p class="text-xs font-medium text-gray-500">Pemasangan Tertunda</p>
+            <p id="stat-rak-tertunda" class="text-2xl font-extrabold text-amber-700 mt-0.5">0</p>
+            <p id="stat-rincian-tertunda" class="text-[11px] text-gray-400 mt-0.5">Terjadwal & Belum</p>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Cepat di Dashboard -->
+        <div class="grid grid-cols-1 gap-2.5 pt-1">
+          <button
+            type="button"
+            onclick="bukaFormTambahBaru()"
+            class="w-full bg-hijau-utama hover:bg-emerald-900 active:scale-[0.99] transition text-white font-bold py-4 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 text-base"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>CATAT KUNJUNGAN TOKO BARU</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="eksporLaporanExcel()"
+            class="w-full bg-white hover:bg-gray-50 active:scale-[0.99] transition text-hijau-utama font-bold py-3.5 px-4 rounded-2xl border-2 border-hijau-utama flex items-center justify-center gap-2 text-sm"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>EKSPOR LAPORAN KE EXCEL / CSV</span>
+          </button>
+        </div>
+
+        <!-- Daftar Jadwal Pemasangan Rak Terbaru / Tertunda -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-bold text-gray-800">Jadwal Pemasangan Terdekat</h4>
+            <button
+              type="button"
+              onclick="pindahHalaman('riwayat')"
+              class="text-xs font-semibold text-hijau-utama hover:underline"
+            >
+              Lihat Semua →
+            </button>
+          </div>
+          <div id="daftar-jadwal-dashboard" class="space-y-2.5">
+            <!-- Diisi otomatis oleh JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- HALAMAN 2: FORM TAMBAH / EDIT DATA TOKO                           -->
+      <!-- ================================================================= -->
+      <section id="halaman-tambah" class="hidden halaman-aktif space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 id="judul-form-toko" class="text-base font-bold text-gray-800">Tambah Data Kunjungan Toko</h3>
+            <p class="text-xs text-gray-500">Isi data kunjungan & pesanan toko dengan lengkap</p>
+          </div>
+          <button
+            type="button"
+            id="tombol-batal-edit"
+            onclick="resetFormToko()"
+            class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl"
+          >
+            Batal Edit
+          </button>
+        </div>
+
+        <form id="form-data-toko" onsubmit="simpanDataToko(event)" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 space-y-4">
+          <!-- Input Tersembunyi untuk ID unik data saat mode Edit -->
+          <input type="hidden" id="input-data-id" value="" />
+
+          <!-- 1. Nama Toko -->
+          <div>
+            <label for="input-nama-toko" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+              Nama Toko <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="input-nama-toko"
+              required
+              placeholder="Contoh: Warung Sekar 2"
+              class="w-full px-3.5 py-3 text-base bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition"
+            />
+          </div>
+
+          <!-- 2. Nomor HP & ID Toko (2 Kolom rapi di HP) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="input-nomor-hp" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                Nomor HP (WhatsApp) <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="tel"
+                id="input-nomor-hp"
+                required
+                placeholder="Contoh: 085881081268"
+                class="w-full px-3.5 py-3 text-base bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition"
+              />
+            </div>
+
+            <div>
+              <label for="input-id-toko" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                ID Toko <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                id="input-id-toko"
+                required
+                placeholder="Contoh: 11490"
+                class="w-full px-3.5 py-3 text-base bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition"
+              />
+            </div>
+          </div>
+
+          <!-- 3. Kelurahan -->
+          <div>
+            <label for="input-kelurahan" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+              Kelurahan <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="input-kelurahan"
+              list="daftar-saran-kelurahan"
+              required
+              placeholder="Contoh: Pancoran Mas"
+              class="w-full px-3.5 py-3 text-base bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition"
+            />
+            <!-- Saran kelurahan otomatis -->
+            <datalist id="daftar-saran-kelurahan"></datalist>
+          </div>
+
+          <!-- 4. Order / Produk yang dipesan -->
+          <div>
+            <label for="input-produk-pilihan" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+              Order / Produk yang Dipesan <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="input-produk-pilihan"
+              onchange="saatProdukDipilih()"
+              class="w-full px-3.5 py-3 text-base bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition"
+            >
+              <!-- Opsi produk diisi otomatis dari DATABASE_PRODUK di JavaScript -->
+            </select>
+
+            <!-- Input tambahan jika memilih 'Produk Lainnya / Custom' -->
+            <input
+              type="text"
+              id="input-produk-custom"
+              placeholder="Tulis nama produk/order secara manual..."
+              class="hidden mt-2 w-full px-3.5 py-3 text-base bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition"
+            />
+          </div>
+
+          <!-- 5. Value (Rp) -->
+          <div>
+            <label for="input-value" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+              Value Penjualan (Rp)
+            </label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-gray-500">Rp</span>
+              <input
+                type="number"
+                id="input-value"
+                min="0"
+                step="500"
+                placeholder="283000"
+                oninput="perbaruiPreviewRupiah()"
+                class="w-full pl-11 pr-3.5 py-3 text-base font-semibold bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition"
+              />
+            </div>
+            <p id="preview-rupiah" class="text-xs font-semibold text-hijau-utama mt-1">Tampilan: Rp0</p>
+          </div>
+
+          <!-- 6. Status Pemasangan Rak -->
+          <div>
+            <label for="input-status-rak" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+              Status Pemasangan Rak <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="input-status-rak"
+              class="w-full px-3.5 py-3 text-base bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition"
+            >
+              <option value="Belum dipasang">Belum dipasang</option>
+              <option value="Terjadwal" selected>Terjadwal</option>
+              <option value="Sudah dipasang">Sudah dipasang</option>
+            </select>
+          </div>
+
+          <!-- 7. Jadwal Pemasangan (Tanggal dan Hari otomatis) -->
+          <div>
+            <label for="input-jadwal" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+              Jadwal Pemasangan (Tanggal & Hari)
+            </label>
+            <input
+              type="date"
+              id="input-jadwal"
+              onchange="perbaruiPreviewJadwal()"
+              class="w-full px-3.5 py-3 text-base bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition"
+            />
+            <p id="preview-jadwal" class="text-xs font-semibold text-gray-600 mt-1">Hari & Tanggal: -</p>
+          </div>
+
+          <!-- 8. PIC (Nama Penanggung Jawab) -->
+          <div>
+            <label for="input-pic" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+              PIC (Nama Penanggung Jawab) <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="input-pic"
+              required
+              placeholder="Contoh: Ibu Titi"
+              class="w-full px-3.5 py-3 text-base bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition"
+            />
+          </div>
+
+          <!-- 9. Keterangan Tambahan -->
+          <div>
+            <label for="input-keterangan" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+              Keterangan Tambahan
+            </label>
+            <textarea
+              id="input-keterangan"
+              rows="3"
+              placeholder="Contoh: Pemilik warung Ibu Leha."
+              class="w-full px-3.5 py-3 text-base bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white transition"
+            ></textarea>
+          </div>
+
+          <!-- Tombol Besar SIMPAN DATA -->
+          <div class="pt-2">
+            <button
+              type="submit"
+              id="tombol-simpan-toko"
+              class="w-full bg-hijau-utama hover:bg-emerald-900 active:scale-[0.99] transition text-white font-extrabold py-4 px-5 rounded-2xl shadow-lg text-base tracking-wide flex items-center justify-center gap-2"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>SIMPAN DATA</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- HALAMAN 3: DAFTAR KUNJUNGAN TOKO & RIWAYAT                        -->
+      <!-- ================================================================= -->
+      <section id="halaman-riwayat" class="hidden halaman-aktif space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-gray-800">Daftar Kunjungan Toko</h3>
+            <p id="info-jumlah-tampil" class="text-xs text-gray-500">Menampilkan 0 data toko</p>
+          </div>
+          <button
+            type="button"
+            onclick="eksporLaporanExcel()"
+            class="bg-hijau-utama text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm active:scale-95 transition flex items-center gap-1.5"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Ekspor Excel</span>
+          </button>
+        </div>
+
+        <!-- Kotak Pencarian & Filter Tanggal / Kelurahan -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-gray-200 space-y-3">
+          <!-- Cari Nama Toko / ID / PIC -->
+          <div class="relative">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="text"
+              id="cari-nama-toko"
+              oninput="tampilkanDaftarToko()"
+              placeholder="Cari nama toko, ID toko, atau PIC..."
+              class="w-full pl-10 pr-4 py-2.5 text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700 focus:bg-white"
+            />
+          </div>
+
+          <!-- Filter Tanggal & Filter Kelurahan -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="filter-tanggal" class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Filter Tanggal</label>
+              <input
+                type="date"
+                id="filter-tanggal"
+                onchange="tampilkanDaftarToko()"
+                class="w-full px-2.5 py-2 text-xs bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              />
+            </div>
+
+            <div>
+              <label for="filter-kelurahan" class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Filter Kelurahan</label>
+              <select
+                id="filter-kelurahan"
+                onchange="tampilkanDaftarToko()"
+                class="w-full px-2.5 py-2 text-xs bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700"
+              >
+                <option value="">Semua Kelurahan</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Filter Cepat Status & Tombol Reset Filter -->
+          <div class="flex items-center justify-between pt-0.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button type="button" onclick="aturFilterStatus('')" id="chip-status-semua" class="chip-status text-xs font-semibold px-3 py-1.5 rounded-lg bg-hijau-utama text-white">Semua</button>
+              <button type="button" onclick="aturFilterStatus('Terjadwal')" id="chip-status-Terjadwal" class="chip-status text-xs font-semibold px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600">Terjadwal</button>
+              <button type="button" onclick="aturFilterStatus('Sudah dipasang')" id="chip-status-Sudah dipasang" class="chip-status text-xs font-semibold px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600">Terpasang</button>
+              <button type="button" onclick="aturFilterStatus('Belum dipasang')" id="chip-status-Belum dipasang" class="chip-status text-xs font-semibold px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600">Belum</button>
+            </div>
+
+            <button
+              type="button"
+              onclick="resetSemuaFilter()"
+              class="text-xs font-semibold text-gray-500 hover:text-hijau-utama underline ml-2 shrink-0"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Wadah Daftar Kartu Toko -->
+        <div id="wadah-daftar-toko" class="space-y-3">
+          <!-- Kartu-kartu toko dirender otomatis oleh JavaScript -->
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- NAVIGASI BAWAH (BOTTOM NAVIGATION MENU ANDROID)                     -->
+    <!-- =================================================================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 shadow-lg z-30 px-2 py-1.5">
+      <div class="grid grid-cols-3 gap-1">
+        <!-- Menu 1: Dashboard -->
+        <button
+          type="button"
+          id="nav-dashboard"
+          onclick="pindahHalaman('dashboard')"
+          class="nav-item flex flex-col items-center justify-center py-2 rounded-xl text-hijau-utama bg-emerald-50 font-bold transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span class="text-xs">Dashboard</span>
+        </button>
+
+        <!-- Menu 2: Tambah Data -->
+        <button
+          type="button"
+          id="nav-tambah"
+          onclick="bukaFormTambahBaru()"
+          class="nav-item flex flex-col items-center justify-center py-2 rounded-xl text-gray-500 hover:bg-gray-50 font-medium transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span class="text-xs">Tambah Data</span>
+        </button>
+
+        <!-- Menu 3: Riwayat -->
+        <button
+          type="button"
+          id="nav-riwayat"
+          onclick="pindahHalaman('riwayat')"
+          class="nav-item flex flex-col items-center justify-center py-2 rounded-xl text-gray-500 hover:bg-gray-50 font-medium transition relative"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+          </svg>
+          <span class="text-xs">Riwayat</span>
+          <span id="badge-jumlah-riwayat" class="absolute top-1.5 right-6 bg-hijau-utama text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 1: LIHAT DETAIL TOKO                                          -->
+    <!-- =================================================================== -->
+    <div id="modal-detail" class="hidden fixed inset-0 bg-black/60 z-40 flex items-end sm:items-center justify-center p-3">
+      <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 halaman-aktif">
+        <div class="flex items-start justify-between border-b border-gray-100 pb-3">
+          <div>
+            <span id="detail-status-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg mb-1.5">Terjadwal</span>
+            <h3 id="detail-nama-toko" class="text-lg font-extrabold text-gray-900">Nama Toko</h3>
+            <p id="detail-id-toko" class="text-xs text-gray-500 font-medium">ID Toko: -</p>
+          </div>
+          <button type="button" onclick="tutupModalDetail()" class="p-2 bg-gray-100 rounded-full text-gray-600 hover:bg-gray-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="isi-detail-toko" class="space-y-2.5 text-sm">
+          <!-- Rincian lengkap diisi oleh JavaScript -->
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <a
+            id="detail-tombol-wa"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 text-sm shadow-sm"
+          >
+            <span>Hubungi via WhatsApp</span>
+          </a>
+          <button
+            type="button"
+            id="detail-tombol-edit"
+            class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-3 px-4 rounded-2xl text-sm"
+          >
+            Edit Data
+          </button>
+          <button
+            type="button"
+            id="detail-tombol-hapus"
+            class="bg-red-50 hover:bg-red-100 text-red-600 font-bold py-3 px-4 rounded-2xl text-sm"
+          >
+            Hapus Data
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 2: KONFIRMASI HAPUS DATA (PENGGANTI confirm() BAWAAN)         -->
+    <!-- =================================================================== -->
+    <div id="modal-hapus" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center space-y-4 halaman-aktif">
+        <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-base font-extrabold text-gray-900">Hapus Data Kunjungan?</h4>
+          <p id="teks-konfirmasi-hapus" class="text-xs text-gray-500 mt-1">Data toko yang dihapus tidak dapat dikembalikan.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onclick="tutupModalHapus()"
+            class="py-3 px-4 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-sm"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onclick="konfirmasiHapusToko()"
+            class="py-3 px-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm"
+          >
+            Ya, Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 3: UBAH NAMA SALES                                            -->
+    <!-- =================================================================== -->
+    <div id="modal-sales" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 halaman-aktif">
+        <h4 class="text-base font-extrabold text-gray-900">Pengaturan Identitas Sales</h4>
+        <div>
+          <label for="input-ubah-nama-sales" class="block text-xs font-bold text-gray-600 uppercase mb-1.5">Nama Sales</label>
+          <input
+            type="text"
+            id="input-ubah-nama-sales"
+            class="w-full px-3.5 py-3 text-sm bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700"
+          />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onclick="tutupModalUbahSales()"
+            class="py-3 px-4 rounded-2xl bg-gray-100 text-gray-700 font-bold text-sm"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onclick="simpanNamaSalesBaru()"
+            class="py-3 px-4 rounded-2xl bg-hijau-utama text-white font-bold text-sm"
+          >
+            Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- NOTIFIKASI TOAST (PENGGANTI alert() BAWAAN)                         -->
+    <!-- =================================================================== -->
+    <div id="toast-notifikasi" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-gray-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 max-w-[90%]">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="teks-toast">Data berhasil disimpan!</span>
+    </div>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. BAGIAN JAVASCRIPT (LOGIKA APLIKASI, DATABASE LOKAL & LAPORAN)      -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =====================================================================
+       BAGIAN 1: KONFIGURASI APLIKASI (MUDAH DIEDIT OLEH PEMULA)
+       Ubah nama sales, wilayah, atau kunci penyimpanan di bawah ini.
+    ===================================================================== */
+    const KONFIGURASI_APLIKASI = {
+      namaSalesDefault: "HO 5 Achmad Rosidin",
+      wilayahDefault: "Area Canvassing & Display Rak",
+      kunciStorageData: "sales_canvassing_data_toko_v1",
+      kunciStorageSales: "sales_canvassing_profil_v1",
+      kunciStorageInit: "sales_canvassing_sudah_init_v1"
+    };
+
+    /* =====================================================================
+       BAGIAN 2: DATABASE PRODUK & DATA CONTOH TOKO
+       Pemula dapat menambah atau mengubah daftar produk dan harga di sini.
+    ===================================================================== */
+    const DATABASE_PRODUK = [
+      { nama: "Rak Besar", hargaDefault: 283000 },
+      { nama: "Rak Sedang", hargaDefault: 195000 },
+      { nama: "Rak Kecil / Meja", hargaDefault: 125000 },
+      { nama: "Paket Display Lengkap", hargaDefault: 450000 },
+      { nama: "Produk Reguler / Repeat Order", hargaDefault: 150000 },
+      { nama: "Tidak Order (Kunjungan Saja)", hargaDefault: 0 },
+      { nama: "Lainnya (Tulis Manual)", hargaDefault: 0 }
+    ];
+
+    // Daftar saran kelurahan awal agar pengisian di HP lebih cepat
+    const SARAN_KELURAHAN_AWAL = [
+      "Pancoran Mas",
+      "Depok Jaya",
+      "Beji",
+      "Sukmajaya",
+      "Cimanggis",
+      "Sawangan",
+      "Limo"
+    ];
+
+    // Data awal contoh (otomatis dimuat saat aplikasi pertama kali dibuka)
+    const DATA_TOKO_CONTOH = [
+      {
+        id: "toko-1",
+        namaToko: "Warung Sekar 2",
+        nomorHp: "085881081268",
+        idToko: "11490",
+        kelurahan: "Pancoran Mas",
+        orderProduk: "Rak Besar",
+        value: 283000,
+        statusRak: "Terjadwal",
+        jadwalTanggal: "2026-12-24",
+        pic: "Ibu Titi",
+        keterangan: "Pemilik warung Ibu Leha.",
+        waktuSimpan: "2026-12-24T09:15:00"
+      },
+      {
+        id: "toko-2",
+        namaToko: "Toko Berkah Jaya",
+        nomorHp: "081298765432",
+        idToko: "11491",
+        kelurahan: "Depok Jaya",
+        orderProduk: "Rak Sedang",
+        value: 195000,
+        statusRak: "Sudah dipasang",
+        jadwalTanggal: "2026-12-26",
+        pic: "Pak Hendra",
+        keterangan: "Rak terpasang di dekat meja kasir.",
+        waktuSimpan: "2026-12-26T11:30:00"
+      },
+      {
+        id: "toko-3",
+        namaToko: "Warung Sembako Maju",
+        nomorHp: "085711223344",
+        idToko: "11492",
+        kelurahan: "Beji",
+        orderProduk: "Rak Besar",
+        value: 283000,
+        statusRak: "Belum dipasang",
+        jadwalTanggal: "2026-12-28",
+        pic: "Ibu Sari",
+        keterangan: "Menunggu konfirmasi ruang display depan.",
+        waktuSimpan: "2026-12-27T14:00:00"
+      }
+    ];
+
+    /* =====================================================================
+       VARIABEL STATE GLOBAL APLIKASI
+    ===================================================================== */
+    let daftarKunjunganToko = [];
+    let filterStatusAktif = "";
+    let idTokoYangAkanDihapus = null;
+
+    /* =====================================================================
+       BAGIAN 3: PENYIMPANAN LOKAL (LOCALSTORAGE)
+    ===================================================================== */
+    function muatDataDariStorage() {
+      try {
+        const sudahInit = localStorage.getItem(KONFIGURASI_APLIKASI.kunciStorageInit);
+        const dataTersimpan = localStorage.getItem(KONFIGURASI_APLIKASI.kunciStorageData);
+
+        if (!sudahInit) {
+          // Pertama kali aplikasi dibuka, isi dengan data contoh
+          daftarKunjunganToko = [...DATA_TOKO_CONTOH];
+          simpanDataKeStorage();
+          localStorage.setItem(KONFIGURASI_APLIKASI.kunciStorageInit, "true");
+        } else if (dataTersimpan) {
+          daftarKunjunganToko = JSON.parse(dataTersimpan);
+        } else {
+          daftarKunjunganToko = [];
+        }
+
+        // Muat nama sales tersimpan jika ada
+        const namaSalesTersimpan = localStorage.getItem(KONFIGURASI_APLIKASI.kunciStorageSales);
+        const elemenNamaSales = document.getElementById("tampil-nama-sales");
+        elemenNamaSales.textContent = namaSalesTersimpan || KONFIGURASI_APLIKASI.namaSalesDefault;
+      } catch (error) {
+        console.error("Gagal memuat data dari localStorage:", error);
+        daftarKunjunganToko = [...DATA_TOKO_CONTOH];
+      }
+    }
+
+    function simpanDataKeStorage() {
+      try {
+        localStorage.setItem(
+          KONFIGURASI_APLIKASI.kunciStorageData,
+          JSON.stringify(daftarKunjunganToko)
+        );
+      } catch (error) {
+        tampilkanToast("Gagal menyimpan data ke memori HP.");
+      }
+    }
+
+    /* =====================================================================
+       BAGIAN 4: FUNGSI BANTU (FORMAT RUPIAH, TANGGAL INDONESIA & WHATSAPP)
+    ===================================================================== */
+    // Mengubah angka menjadi format Rupiah: 283000 -> "Rp283.000"
+    function formatRupiah(angka) {
+      const nilai = Number(angka) || 0;
+      return "Rp" + nilai.toLocaleString("id-ID");
+    }
+
+    // Mengubah tanggal "2026-12-24" menjadi "Kamis, 24/12/2026"
+    function formatJadwalIndonesia(tanggalISO) {
+      if (!tanggalISO) return "-";
+      const bagian = tanggalISO.split("-");
+      if (bagian.length !== 3) return tanggalISO;
+
+      const tahun = parseInt(bagian[0], 10);
+      const bulan = parseInt(bagian[1], 10) - 1;
+      const hari = parseInt(bagian[2], 10);
+
+      const objekTanggal = new Date(tahun, bulan, hari);
+      const daftarHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const namaHari = daftarHari[objekTanggal.getDay()];
+
+      const dd = String(hari).padStart(2, "0");
+      const mm = String(bulan + 1).padStart(2, "0");
+
+      return `${namaHari}, ${dd}/${mm}/${tahun}`;
+    }
+
+    // Membuat link WhatsApp langsung dengan pesan sapaan otomatis
+    function buatLinkWhatsApp(nomorHp, namaToko, pic) {
+      let bersih = String(nomorHp || "").replace(/[^0-9]/g, "");
+      if (bersih.startsWith("0")) {
+        bersih = "62" + bersih.substring(1);
+      }
+      const namaSales = document.getElementById("tampil-nama-sales").textContent;
+      const pesan = `Halo ${pic || "Bapak/Ibu"} (${namaToko}), perkenalkan saya ${namaSales} dari tim Sales Canvassing. Izin mengonfirmasi kunjungan & pemasangan rak di toko Anda.`;
+      return `https://wa.me/${bersih}?text=${encodeURIComponent(pesan)}`;
+    }
+
+    // Menampilkan pesan notifikasi singkat di layar HP
+    function tampilkanToast(pesan) {
+      const toast = document.getElementById("toast-notifikasi");
+      const teks = document.getElementById("teks-toast");
+      teks.textContent = pesan;
+      toast.classList.remove("hidden");
+
+      clearTimeout(window.timerToast);
+      window.timerToast = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2800);
+    }
+
+    // Mendapatkan class warna badge berdasarkan status rak
+    function dapatkanBadgeStatus(status) {
+      if (status === "Sudah dipasang") {
+        return {
+          badge: "bg-emerald-100 text-emerald-800 border border-emerald-200",
+          borderKartu: "border-l-4 border-l-emerald-600"
+        };
+      }
+      if (status === "Terjadwal") {
+        return {
+          badge: "bg-amber-100 text-amber-800 border border-amber-200",
+          borderKartu: "border-l-4 border-l-amber-500"
+        };
+      }
+      return {
+        badge: "bg-gray-200 text-gray-700 border border-gray-300",
+        borderKartu: "border-l-4 border-l-gray-400"
+      };
+    }
+
+    /* =====================================================================
+       BAGIAN 5: FUNGSI DASHBOARD & STATISTIK OTOMATIS
+    ===================================================================== */
+    function perbaruiDashboard() {
+      const totalKunjungan = daftarKunjunganToko.length;
+
+      // Hitung toko yang melakukan order (value > 0 atau produk bukan "Tidak Order")
+      const tokoOrder = daftarKunjunganToko.filter(
+        (item) => Number(item.value) > 0 || !item.orderProduk.toLowerCase().includes("tidak order")
+      );
+      const totalOrder = tokoOrder.length;
+
+      // Hitung total nilai penjualan (Value)
+      const totalValue = daftarKunjunganToko.reduce(
+        (akumulasi, item) => akumulasi + (Number(item.value) || 0),
+        0
+      );
+
+      // Hitung status pemasangan rak
+      const rakTerpasang = daftarKunjunganToko.filter(
+        (item) => item.statusRak === "Sudah dipasang"
+      ).length;
+
+      const rakTerjadwal = daftarKunjunganToko.filter(
+        (item) => item.statusRak === "Terjadwal"
+      ).length;
+
+      const rakBelum = daftarKunjunganToko.filter(
+        (item) => item.statusRak === "Belum dipasang"
+      ).length;
+
+      const rakTertunda = rakTerjadwal + rakBelum;
+
+      // Tampilkan angka ke kartu statistik Dashboard
+      document.getElementById("stat-total-kunjungan").textContent = totalKunjungan;
+      document.getElementById("stat-total-order").textContent = totalOrder;
+      document.getElementById("stat-total-value").textContent = formatRupiah(totalValue);
+      document.getElementById("stat-rak-terpasang").textContent = rakTerpasang;
+      document.getElementById("stat-rak-tertunda").textContent = rakTertunda;
+      document.getElementById("stat-rincian-tertunda").textContent = `${rakTerjadwal} Terjadwal • ${rakBelum} Belum`;
+      document.getElementById("badge-jumlah-riwayat").textContent = totalKunjungan;
+
+      // Tampilkan jadwal pemasangan terdekat / tertunda di Dashboard
+      renderJadwalTerdekatDashboard();
+    }
+
+    function renderJadwalTerdekatDashboard() {
+      const wadah = document.getElementById("daftar-jadwal-dashboard");
+      const daftarTertunda = daftarKunjunganToko
+        .filter((item) => item.statusRak !== "Sudah dipasang")
+        .slice(0, 3);
+
+      if (daftarTertunda.length === 0) {
+        wadah.innerHTML = `
+          <div class="text-center py-4 text-xs text-gray-400">
+            Semua pemasangan rak sudah selesai atau belum ada jadwal tertunda.
+          </div>
+        `;
+        return;
+      }
+
+      wadah.innerHTML = daftarTertunda
+        .map((toko) => {
+          const gaya = dapatkanBadgeStatus(toko.statusRak);
+          return `
+            <div onclick="lihatDetailToko('${toko.id}')" class="p-3 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 flex items-center justify-between cursor-pointer transition">
+              <div class="min-w-0 pr-2">
+                <p class="text-sm font-bold text-gray-800 truncate">${toko.namaToko}</p>
+                <p class="text-xs text-gray-500 mt-0.5">${formatJadwalIndonesia(toko.jadwalTanggal)} • ${toko.kelurahan}</p>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg shrink-0 ${gaya.badge}">
+                ${toko.statusRak}
+              </span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    /* =====================================================================
+       BAGIAN 6: FUNGSI TAMBAH & EDIT DATA TOKO
+    ===================================================================== */
+    function isiPilihanProduk() {
+      const selectProduk = document.getElementById("input-produk-pilihan");
+      selectProduk.innerHTML = DATABASE_PRODUK.map(
+        (produk) => `<option value="${produk.nama}" data-harga="${produk.hargaDefault}">${produk.nama}</option>`
+      ).join("");
+    }
+
+    function saatProdukDipilih() {
+      const selectProduk = document.getElementById("input-produk-pilihan");
+      const inputCustom = document.getElementById("input-produk-custom");
+      const inputValue = document.getElementById("input-value");
+      const opsiTerpilih = selectProduk.options[selectProduk.selectedIndex];
+
+      // Tampilkan input teks manual jika memilih "Lainnya (Tulis Manual)"
+      if (selectProduk.value.startsWith("Lainnya")) {
+        inputCustom.classList.remove("hidden");
+        inputCustom.required = true;
+      } else {
+        inputCustom.classList.add("hidden");
+        inputCustom.required = false;
+      }
+
+      // Isi harga default jika form sedang mode tambah baru (bukan edit)
+      const sedangEdit = document.getElementById("input-data-id").value !== "";
+      if (!sedangEdit) {
+        const hargaDefault = opsiTerpilih.getAttribute("data-harga");
+        inputValue.value = hargaDefault || 0;
+        perbaruiPreviewRupiah();
+      }
+    }
+
+    function perbaruiPreviewRupiah() {
+      const nilai = document.getElementById("input-value").value;
+      document.getElementById("preview-rupiah").textContent = "Tampilan: " + formatRupiah(nilai);
+    }
+
+    function perbaruiPreviewJadwal() {
+      const tanggal = document.getElementById("input-jadwal").value;
+      document.getElementById("preview-jadwal").textContent = "Hari & Tanggal: " + formatJadwalIndonesia(tanggal);
+    }
+
+    // Menyimpan data baru atau memperbarui data hasil edit
+    function simpanDataToko(event) {
+      event.preventDefault();
+
+      const idDataEdit = document.getElementById("input-data-id").value;
+      const namaToko = document.getElementById("input-nama-toko").value.trim();
+      const nomorHp = document.getElementById("input-nomor-hp").value.trim();
+      const idToko = document.getElementById("input-id-toko").value.trim();
+      const kelurahan = document.getElementById("input-kelurahan").value.trim();
+
+      const produkPilihan = document.getElementById("input-produk-pilihan").value;
+      const produkCustom = document.getElementById("input-produk-custom").value.trim();
+      const orderProduk = produkPilihan.startsWith("Lainnya") && produkCustom ? produkCustom : produkPilihan;
+
+      const value = Number(document.getElementById("input-value").value) || 0;
+      const statusRak = document.getElementById("input-status-rak").value;
+      const jadwalTanggal = document.getElementById("input-jadwal").value;
+      const pic = document.getElementById("input-pic").value.trim();
+      const keterangan = document.getElementById("input-keterangan").value.trim();
+
+      if (idDataEdit) {
+        // MODE EDIT DATA
+        const indeks = daftarKunjunganToko.findIndex((item) => item.id === idDataEdit);
+        if (indeks !== -1) {
+          daftarKunjunganToko[indeks] = {
+            ...daftarKunjunganToko[indeks],
+            namaToko,
+            nomorHp,
+            idToko,
+            kelurahan,
+            orderProduk,
+            value,
+            statusRak,
+            jadwalTanggal,
+            pic,
+            keterangan
+          };
+        }
+        tampilkanToast("Data toko berhasil diperbarui!");
+      } else {
+        // MODE TAMBAH DATA BARU
+        const dataBaru = {
+          id: "toko-" + Date.now(),
+          namaToko,
+          nomorHp,
+          idToko,
+          kelurahan,
+          orderProduk,
+          value,
+          statusRak,
+          jadwalTanggal,
+          pic,
+          keterangan,
+          waktuSimpan: new Date().toISOString()
+        };
+        daftarKunjunganToko.unshift(dataBaru);
+        tampilkanToast("Data kunjungan toko berhasil disimpan!");
+      }
+
+      simpanDataKeStorage();
+      perbaruiOpsiKelurahan();
+      perbaruiDashboard();
+      resetFormToko();
+      pindahHalaman("riwayat");
+    }
+
+    // Membuka form dengan data toko yang dipilih untuk diedit
+    function mulaiEditToko(idData) {
+      tutupModalDetail();
+      const toko = daftarKunjunganToko.find((item) => item.id === idData);
+      if (!toko) return;
+
+      document.getElementById("input-data-id").value = toko.id;
+      document.getElementById("input-nama-toko").value = toko.namaToko;
+      document.getElementById("input-nomor-hp").value = toko.nomorHp;
+      document.getElementById("input-id-toko").value = toko.idToko;
+      document.getElementById("input-kelurahan").value = toko.kelurahan;
+
+      // Cocokkan produk dengan dropdown
+      const selectProduk = document.getElementById("input-produk-pilihan");
+      const inputCustom = document.getElementById("input-produk-custom");
+      const adaDiDropdown = Array.from(selectProduk.options).some((opt) => opt.value === toko.orderProduk);
+
+      if (adaDiDropdown) {
+        selectProduk.value = toko.orderProduk;
+        inputCustom.classList.add("hidden");
+        inputCustom.value = "";
+      } else {
+        selectProduk.value = "Lainnya (Tulis Manual)";
+        inputCustom.classList.remove("hidden");
+        inputCustom.value = toko.orderProduk;
+      }
+
+      document.getElementById("input-value").value = toko.value;
+      document.getElementById("input-status-rak").value = toko.statusRak;
+      document.getElementById("input-jadwal").value = toko.jadwalTanggal;
+      document.getElementById("input-pic").value = toko.pic;
+      document.getElementById("input-keterangan").value = toko.keterangan;
+
+      perbaruiPreviewRupiah();
+      perbaruiPreviewJadwal();
+
+      document.getElementById("judul-form-toko").textContent = "Edit Data Kunjungan Toko";
+      document.getElementById("tombol-simpan-toko").innerHTML = `<span>UPDATE DATA TOKO</span>`;
+      document.getElementById("tombol-batal-edit").classList.remove("hidden");
+
+      pindahHalaman("tambah");
+    }
+
+    function resetFormToko() {
+      document.getElementById("form-data-toko").reset();
+      document.getElementById("input-data-id").value = "";
+      document.getElementById("input-produk-custom").classList.add("hidden");
+      document.getElementById("judul-form-toko").textContent = "Tambah Data Kunjungan Toko";
+      document.getElementById("tombol-simpan-toko").innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span>SIMPAN DATA</span>
+      `;
+      document.getElementById("tombol-batal-edit").classList.add("hidden");
+
+      // Atur tanggal jadwal default ke hari ini dan harga produk pertama
+      const hariIniISO = new Date().toISOString().split("T")[0];
+      document.getElementById("input-jadwal").value = hariIniISO;
+      saatProdukDipilih();
+      perbaruiPreviewJadwal();
+    }
+
+    function bukaFormTambahBaru() {
+      resetFormToko();
+      pindahHalaman("tambah");
+    }
+
+    /* =====================================================================
+       BAGIAN 7: FUNGSI HAPUS & LIHAT DETAIL TOKO
+    ===================================================================== */
+    function mintaHapusToko(idData) {
+      tutupModalDetail();
+      const toko = daftarKunjunganToko.find((item) => item.id === idData);
+      if (!toko) return;
+
+      idTokoYangAkanDihapus = idData;
+      document.getElementById("teks-konfirmasi-hapus").textContent =
+        `Anda yakin ingin menghapus data "${toko.namaToko}" (ID: ${toko.idToko})?`;
+      document.getElementById("modal-hapus").classList.remove("hidden");
+    }
+
+    function tutupModalHapus() {
+      idTokoYangAkanDihapus = null;
+      document.getElementById("modal-hapus").classList.add("hidden");
+    }
+
+    function konfirmasiHapusToko() {
+      if (!idTokoYangAkanDihapus) return;
+
+      daftarKunjunganToko = daftarKunjunganToko.filter((item) => item.id !== idTokoYangAkanDihapus);
+      simpanDataKeStorage();
+      perbaruiOpsiKelurahan();
+      perbaruiDashboard();
+      tampilkanDaftarToko();
+      tutupModalHapus();
+      tampilkanToast("Data toko berhasil dihapus.");
+    }
+
+    function lihatDetailToko(idData) {
+      const toko = daftarKunjunganToko.find((item) => item.id === idData);
+      if (!toko) return;
+
+      const gaya = dapatkanBadgeStatus(toko.statusRak);
+      const badge = document.getElementById("detail-status-badge");
+      badge.className = `inline-block text-xs font-bold px-2.5 py-1 rounded-lg mb-1.5 ${gaya.badge}`;
+      badge.textContent = toko.statusRak;
+
+      document.getElementById("detail-nama-toko").textContent = toko.namaToko;
+      document.getElementById("detail-id-toko").textContent = `ID Toko: ${toko.idToko} • Kelurahan ${toko.kelurahan}`;
+
+      document.getElementById("isi-detail-toko").innerHTML = `
+        <div class="bg-gray-50 rounded-2xl p-3.5 space-y-2 border border-gray-200">
+          <div class="flex justify-between"><span class="text-gray-500">Nomor HP</span><span class="font-bold text-gray-800">${toko.nomorHp}</span></div>
+          <div class="flex justify-between"><span class="text-gray-500">Kelurahan</span><span class="font-bold text-gray-800">${toko.kelurahan}</span></div>
+          <div class="flex justify-between"><span class="text-gray-500">Order Produk</span><span class="font-bold text-gray-800">${toko.orderProduk}</span></div>
+          <div class="flex justify-between"><span class="text-gray-500">Value Penjualan</span><span class="font-extrabold text-hijau-utama">${formatRupiah(toko.value)}</span></div>
+          <div class="flex justify-between"><span class="text-gray-500">Jadwal Pasang</span><span class="font-bold text-gray-800">${formatJadwalIndonesia(toko.jadwalTanggal)}</span></div>
+          <div class="flex justify-between"><span class="text-gray-500">PIC Toko</span><span class="font-bold text-gray-800">${toko.pic}</span></div>
+        </div>
+        <div class="bg-gray-50 rounded-2xl p-3.5 border border-gray-200">
+          <p class="text-xs font-bold text-gray-500 uppercase mb-1">Keterangan Tambahan</p>
+          <p class="text-sm text-gray-800">${toko.keterangan || "-"}</p>
+        </div>
+      `;
+
+      document.getElementById("detail-tombol-wa").href = buatLinkWhatsApp(toko.nomorHp, toko.namaToko, toko.pic);
+      document.getElementById("detail-tombol-edit").onclick = () => mulaiEditToko(toko.id);
+      document.getElementById("detail-tombol-hapus").onclick = () => mintaHapusToko(toko.id);
+
+      document.getElementById("modal-detail").classList.remove("hidden");
+    }
+
+    function tutupModalDetail() {
+      document.getElementById("modal-detail").classList.add("hidden");
+    }
+
+    /* =====================================================================
+       BAGIAN 8: FUNGSI PENCARIAN, FILTER & TAMPILAN KARTU KUNJUNGAN TOKO
+    ===================================================================== */
+    function perbaruiOpsiKelurahan() {
+      // Kumpulkan semua kelurahan unik dari saran awal + data tersimpan
+      const kumpulanKelurahan = new Set(SARAN_KELURAHAN_AWAL);
+      daftarKunjunganToko.forEach((item) => {
+        if (item.kelurahan) kumpulanKelurahan.add(item.kelurahan);
+      });
+
+      const daftarUrut = Array.from(kumpulanKelurahan).sort();
+
+      // Isi datalist pada form input
+      const datalist = document.getElementById("daftar-saran-kelurahan");
+      datalist.innerHTML = daftarUrut.map((kel) => `<option value="${kel}"></option>`).join("");
+
+      // Isi dropdown filter kelurahan di halaman Riwayat
+      const selectFilter = document.getElementById("filter-kelurahan");
+      const nilaiSebelumnya = selectFilter.value;
+      selectFilter.innerHTML =
+        `<option value="">Semua Kelurahan</option>` +
+        daftarUrut.map((kel) => `<option value="${kel}">${kel}</option>`).join("");
+      selectFilter.value = nilaiSebelumnya;
+    }
+
+    function aturFilterStatus(statusBaru) {
+      filterStatusAktif = statusBaru;
+
+      // Perbarui warna tombol chip status
+      document.querySelectorAll(".chip-status").forEach((tombol) => {
+        tombol.classList.remove("bg-hijau-utama", "text-white");
+        tombol.classList.add("bg-gray-100", "text-gray-600");
+      });
+
+      const idChip = statusBaru ? `chip-status-${statusBaru}` : "chip-status-semua";
+      const chipAktif = document.getElementById(idChip);
+      if (chipAktif) {
+        chipAktif.classList.remove("bg-gray-100", "text-gray-600");
+        chipAktif.classList.add("bg-hijau-utama", "text-white");
+      }
+
+      tampilkanDaftarToko();
+    }
+
+    function resetSemuaFilter() {
+      document.getElementById("cari-nama-toko").value = "";
+      document.getElementById("filter-tanggal").value = "";
+      document.getElementById("filter-kelurahan").value = "";
+      aturFilterStatus("");
+    }
+
+    function tampilkanDaftarToko() {
+      const kataKunci = document.getElementById("cari-nama-toko").value.toLowerCase().trim();
+      const filterTanggal = document.getElementById("filter-tanggal").value;
+      const filterKelurahan = document.getElementById("filter-kelurahan").value;
+
+      const hasilFilter = daftarKunjunganToko.filter((toko) => {
+        const cocokKataKunci =
+          !kataKunci ||
+          toko.namaToko.toLowerCase().includes(kataKunci) ||
+          toko.idToko.toLowerCase().includes(kataKunci) ||
+          toko.pic.toLowerCase().includes(kataKunci) ||
+          toko.kelurahan.toLowerCase().includes(kataKunci);
+
+        const cocokTanggal = !filterTanggal || toko.jadwalTanggal === filterTanggal;
+        const cocokKelurahan = !filterKelurahan || toko.kelurahan === filterKelurahan;
+        const cocokStatus = !filterStatusAktif || toko.statusRak === filterStatusAktif;
+
+        return cocokKataKunci && cocokTanggal && cocokKelurahan && cocokStatus;
+      });
+
+      document.getElementById("info-jumlah-tampil").textContent =
+        `Menampilkan ${hasilFilter.length} dari ${daftarKunjunganToko.length} data toko`;
+
+      const wadah = document.getElementById("wadah-daftar-toko");
+
+      if (hasilFilter.length === 0) {
+        wadah.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-gray-200 shadow-sm">
+            <p class="text-sm font-bold text-gray-700">Data toko tidak ditemukan</p>
+            <p class="text-xs text-gray-500 mt-1">Coba ubah kata kunci pencarian atau tambah kunjungan toko baru.</p>
+            <button type="button" onclick="bukaFormTambahBaru()" class="mt-4 bg-hijau-utama text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+              + Tambah Data Toko
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      wadah.innerHTML = hasilFilter
+        .map((toko) => {
+          const gaya = dapatkanBadgeStatus(toko.statusRak);
+          const linkWA = buatLinkWhatsApp(toko.nomorHp, toko.namaToko, toko.pic);
+
+          return `
+            <article class="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 ${gaya.borderKartu} space-y-3">
+              <!-- Baris Judul Toko & Badge Status -->
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h4 class="text-base font-extrabold text-gray-900 leading-snug">${toko.namaToko}</h4>
+                  <p class="text-xs text-gray-500 font-medium mt-0.5">No HP: ${toko.nomorHp} • ID Toko: ${toko.idToko}</p>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg shrink-0 ${gaya.badge}">
+                  ${toko.statusRak}
+                </span>
+              </div>
+
+              <!-- Rincian Data Sesuai Format Standar -->
+              <div class="bg-gray-50 rounded-xl p-3 text-xs space-y-1.5 border border-gray-100 text-gray-700">
+                <div class="flex justify-between">
+                  <span class="text-gray-500">Kelurahan:</span>
+                  <span class="font-semibold text-gray-900">${toko.kelurahan}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-500">Order:</span>
+                  <span class="font-semibold text-gray-900">${toko.orderProduk}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-500">Value:</span>
+                  <span class="font-extrabold text-hijau-utama">${formatRupiah(toko.value)}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-500">Jadwal:</span>
+                  <span class="font-semibold text-gray-900">${formatJadwalIndonesia(toko.jadwalTanggal)}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-gray-500">PIC:</span>
+                  <span class="font-semibold text-gray-900">${toko.pic}</span>
+                </div>
+                ${
+                  toko.keterangan
+                    ? `<div class="pt-1 border-t border-gray-200/70 text-gray-600"><span class="text-gray-500">Keterangan:</span> ${toko.keterangan}</div>`
+                    : ""
+                }
+              </div>
+
+              <!-- Tombol Aksi Besar Ramah Sentuhan Jempol HP Android -->
+              <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+                <a
+                  href="${linkWA}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 transition text-white font-bold py-2.5 px-2 rounded-xl text-xs flex items-center justify-center gap-1"
+                >
+                  <span>WA</span>
+                </a>
+                <button
+                  type="button"
+                  onclick="lihatDetailToko('${toko.id}')"
+                  class="bg-gray-100 hover:bg-gray-200 active:scale-95 transition text-gray-800 font-bold py-2.5 px-2 rounded-xl text-xs"
+                >
+                  Detail
+                </button>
+                <button
+                  type="button"
+                  onclick="mulaiEditToko('${toko.id}')"
+                  class="bg-amber-50 hover:bg-amber-100 active:scale-95 transition text-amber-800 border border-amber-200 font-bold py-2.5 px-2 rounded-xl text-xs"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onclick="mintaHapusToko('${toko.id}')"
+                  class="bg-red-50 hover:bg-red-100 active:scale-95 transition text-red-600 border border-red-200 font-bold py-2.5 px-2 rounded-xl text-xs"
+                >
+                  Hapus
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    /* =====================================================================
+       BAGIAN 9: FUNGSI EKSPOR LAPORAN KE EXCEL / CSV
+    ===================================================================== */
+    function eksporLaporanExcel() {
+      if (daftarKunjunganToko.length === 0) {
+        tampilkanToast("Belum ada data kunjungan untuk diekspor.");
+        return;
+      }
+
+      const namaSales = document.getElementById("tampil-nama-sales").textContent;
+      const tanggalCetak = new Date().toLocaleDateString("id-ID");
+
+      // Header kolom laporan CSV yang rapi dibuka di Excel HP Android
+      const barisLaporan = [
+        ["LAPORAN KUNJUNGAN SALES CANVASSING"],
+        ["Nama Sales", namaSales],
+        ["Tanggal Ekspor", tanggalCetak],
+        [],
+        [
+          "No",
+          "Nama Toko",
+          "Nomor HP",
+          "ID Toko",
+          "Kelurahan",
+          "Order Produk",
+          "Value (Rp)",
+          "Status Pemasangan Rak",
+          "Jadwal Pemasangan",
+          "PIC",
+          "Keterangan"
+        ]
+      ];
+
+      daftarKunjunganToko.forEach((toko, indeks) => {
+        barisLaporan.push([
+          indeks + 1,
+          toko.namaToko,
+          `'${toko.nomorHp}`, // Tanda petik agar angka 0 di depan nomor HP tidak hilang di Excel
+          toko.idToko,
+          toko.kelurahan,
+          toko.orderProduk,
+          toko.value,
+          toko.statusRak,
+          formatJadwalIndonesia(toko.jadwalTanggal),
+          toko.pic,
+          toko.keterangan || "-"
+        ]);
+      });
+
+      // Ubah array menjadi teks CSV dengan pemisah titik koma (;) agar otomatis terpisah kolom di Excel Indonesia
+      const kontenCSV =
+        "\uFEFF" +
+        barisLaporan
+          .map((baris) =>
+            baris
+              .map((sel) => `"${String(sel).replace(/"/g, '""')}"`)
+              .join(";")
+          )
+          .join("\n");
+
+      const blob = new Blob([kontenCSV], { type: "text/csv;charset=utf-8;" });
+      const urlUnduh = URL.createObjectURL(blob);
+      const tautan = document.createElement("a");
+      const tanggalFile = new Date().toISOString().split("T")[0];
+
+      tautan.href = urlUnduh;
+      tautan.download = `Laporan_Sales_Canvassing_${tanggalFile}.csv`;
+      document.body.appendChild(tautan);
+      tautan.click();
+      document.body.removeChild(tautan);
+      URL.revokeObjectURL(urlUnduh);
+
+      tampilkanToast("Laporan Excel (CSV) berhasil diunduh!");
+    }
+
+    /* =====================================================================
+       FUNGSI NAVIGASI HALAMAN & PENGATURAN IDENTITAS SALES
+    ===================================================================== */
+    function pindahHalaman(namaHalaman) {
+      // Sembunyikan semua halaman
+      document.getElementById("halaman-dashboard").classList.add("hidden");
+      document.getElementById("halaman-tambah").classList.add("hidden");
+      document.getElementById("halaman-riwayat").classList.add("hidden");
+
+      // Tampilkan halaman yang dipilih
+      document.getElementById(`halaman-${namaHalaman}`).classList.remove("hidden");
+
+      // Perbarui status aktif tombol navigasi bawah
+      document.querySelectorAll(".nav-item").forEach((tombol) => {
+        tombol.classList.remove("text-hijau-utama", "bg-emerald-50", "font-bold");
+        tombol.classList.add("text-gray-500", "font-medium");
+      });
+
+      const navAktif = document.getElementById(`nav-${namaHalaman}`);
+      if (navAktif) {
+        navAktif.classList.remove("text-gray-500", "font-medium");
+        navAktif.classList.add("text-hijau-utama", "bg-emerald-50", "font-bold");
+      }
+
+      if (namaHalaman === "riwayat") {
+        tampilkanDaftarToko();
+      } else if (namaHalaman === "dashboard") {
+        perbaruiDashboard();
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function bukaModalUbahSales() {
+      const namaSaatIni = document.getElementById("tampil-nama-sales").textContent;
+      document.getElementById("input-ubah-nama-sales").value = namaSaatIni;
+      document.getElementById("modal-sales").classList.remove("hidden");
+    }
+
+    function tutupModalUbahSales() {
+      document.getElementById("modal-sales").classList.add("hidden");
+    }
+
+    function simpanNamaSalesBaru() {
+      const namaBaru = document.getElementById("input-ubah-nama-sales").value.trim();
+      if (!namaBaru) {
+        tampilkanToast("Nama sales tidak boleh kosong.");
+        return;
+      }
+      document.getElementById("tampil-nama-sales").textContent = namaBaru;
+      localStorage.setItem(KONFIGURASI_APLIKASI.kunciStorageSales, namaBaru);
+      tutupModalUbahSales();
+      tampilkanToast("Identitas sales berhasil diperbarui!");
+    }
+
+    /* =====================================================================
+       BAGIAN 10: INISIALISASI APLIKASI SAAT HALAMAN SELESAI DIMUAT
+    ===================================================================== */
+    window.onload = function () {
+      // Tampilkan tanggal hari ini di Dashboard
+      const hariIniISO = new Date().toISOString().split("T")[0];
+      document.getElementById("tanggal-hari-ini").textContent = formatJadwalIndonesia(hariIniISO);
+
+      // Jalankan seluruh fungsi persiapan data dan tampilan
+      isiPilihanProduk();
+      muatDataDariStorage();
+      perbaruiOpsiKelurahan();
+      resetFormToko();
+      perbaruiDashboard();
+      tampilkanDaftarToko();
+    };
+  </script>
+</body>
+</html>
